@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Menu</h2>
+        <p>Dashboard</p>
+        <p>Profile</p>
+        <p>Settings</p>
+        <p onclick="logout()">Logout</p>
+    </div>
+
+    <div class="main">
+        <nav>
+            <h3>Dashboard</h3>
+            <span id="user"></span>
+        </nav>
+
+        <h1>Welcome to Dashboard!</h1>
+    </div>
+
+    <script>
+        document.getElementById("user").innerText =
+            localStorage.getItem("email");
+
+        function logout() {
+            localStorage.removeItem("email");
+            window.location.href = "index.html";
+        }
+    </script>
+
+</body>
+</html>
