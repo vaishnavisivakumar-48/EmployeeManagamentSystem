@@ -1,12 +1,12 @@
 
 body {
-    font-family: Arial, sans-serif;
     margin: 0;
-    background: #f4f4f4;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
 }
 
-/* Login */
-form {
+/* Login Page */
+.login-container {
     width: 300px;
     margin: 100px auto;
     padding: 25px;
@@ -14,7 +14,7 @@ form {
     border-radius: 10px;
 }
 
-input, button {
+input {
     width: 100%;
     padding: 10px;
     margin: 10px 0;
@@ -22,35 +22,80 @@ input, button {
 }
 
 button {
-    background: blue;
-    color: white;
-    border: none;
+    padding: 10px;
     cursor: pointer;
+    border: none;
+    background: #2563eb;
+    color: white;
+    border-radius: 5px;
+}
+
+.login-container form > button {
+    width: 100%;
+}
+
+.password-box {
+    display: flex;
+    gap: 5px;
+}
+
+.password-box input {
+    flex: 1;
+    min-width: 0;
+}
+
+#errorMessage {
+    color: red;
 }
 
 /* Dashboard */
-.sidebar {
-    width: 200px;
-    height: 100vh;
-    background: #222;
-    color: white;
-    padding: 20px;
-    float: left;
-    box-sizing: border-box;
+.layout {
+    display: flex;
+    min-height: 100vh;
 }
 
-.sidebar p {
-    cursor: pointer;
+.sidebar {
+    width: 220px;
+    padding: 20px;
+    background: #1e293b;
+    color: white;
+}
+
+.sidebar h2 {
+    margin-bottom: 30px;
+}
+
+.menu-item {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    text-align: left;
+    background: transparent;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background: #334155;
+}
+
+#logout {
+    width: 100%;
+    margin-top: 30px;
+    background: #dc2626;
 }
 
 .main {
-    margin-left: 200px;
-    padding: 20px;
+    flex: 1;
 }
 
-nav {
+.navbar {
     background: white;
-    padding: 15px;
+    padding: 15px 25px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
+}
+
+.content {
+    padding: 30px;
 }
