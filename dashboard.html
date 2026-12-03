@@ -2,31 +2,49 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Login Page</title>
+    <title>Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="login-container">
-        <h2>Login</h2>
+    <div class="layout">
 
-        <form id="loginForm">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>My Dashboard</h2>
 
-            <label>Email</label>
-            <input type="email" id="email" placeholder="Enter email" required>
+            <button class="menu-item active" data-page="dashboard">
+                Dashboard
+            </button>
 
-            <label>Password</label>
-            <div class="password-box">
-                <input type="password" id="password"
-                       placeholder="Enter password" required>
-                <button type="button" id="togglePassword">Show</button>
+            <button class="menu-item" data-page="profile">
+                Profile
+            </button>
+
+            <button class="menu-item" data-page="settings">
+                Settings
+            </button>
+
+            <button id="logout">Logout</button>
+        </div>
+
+        <!-- Main Section -->
+        <div class="main">
+
+            <!-- Navbar -->
+            <nav class="navbar">
+                <h3>Dashboard</h3>
+                <span id="userEmail"></span>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="content" id="content">
+                <h1>Welcome to Dashboard!</h1>
+                <p>This is your dashboard page.</p>
             </div>
 
-            <p id="errorMessage"></p>
+        </div>
 
-            <button type="submit">Login</button>
-
-        </form>
     </div>
 
     <script src="script.js"></script>
