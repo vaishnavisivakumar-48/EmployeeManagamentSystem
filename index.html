@@ -2,28 +2,33 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Login</title>
+    <title>Login Page</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <form onsubmit="login(event)">
+    <div class="login-container">
         <h2>Login</h2>
 
-        <input type="email" id="email" placeholder="Email" required>
-        <input type="password" id="password" placeholder="Password" required>
+        <form id="loginForm">
 
-        <button type="submit">Login</button>
-    </form>
+            <label>Email</label>
+            <input type="email" id="email" placeholder="Enter email" required>
 
-    <script>
-        function login(event) {
-            event.preventDefault();
+            <label>Password</label>
+            <div class="password-box">
+                <input type="password" id="password"
+                       placeholder="Enter password" required>
+                <button type="button" id="togglePassword">Show</button>
+            </div>
 
-            localStorage.setItem("email", document.getElementById("email").value);
-            window.location.href = "dashboard.html";
-        }
-    </script>
+            <p id="errorMessage"></p>
 
+            <button type="submit">Login</button>
+
+        </form>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
