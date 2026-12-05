@@ -2,51 +2,140 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Dashboard</title>
+    <title>User Management Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="layout">
+<div class="layout">
 
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <h2>My Dashboard</h2>
+   
+    <div class="sidebar">
 
-            <button class="menu-item active" data-page="dashboard">
-                Dashboard
-            </button>
+        <h2>My Dashboard</h2>
 
-            <button class="menu-item" data-page="profile">
-                Profile
-            </button>
+        <button class="menu-item active" data-page="dashboard">
+            Dashboard
+        </button>
 
-            <button class="menu-item" data-page="settings">
-                Settings
-            </button>
+        <button class="menu-item" data-page="users">
+            User Management
+        </button>
 
-            <button id="logout">Logout</button>
-        </div>
+        <button id="logout">Logout</button>
 
-        <!-- Main Section -->
-        <div class="main">
+    </div>
 
-            <!-- Navbar -->
-            <nav class="navbar">
-                <h3>Dashboard</h3>
-                <span id="userEmail"></span>
-            </nav>
 
-            <!-- Page Content -->
-            <div class="content" id="content">
-                <h1>Welcome to Dashboard!</h1>
-                <p>This is your dashboard page.</p>
+    <div class="main">
+
+        <nav class="navbar">
+
+            <h3>Dashboard</h3>
+
+            <span id="userEmail"></span>
+
+        </nav>
+
+
+        <div class="content" id="content">
+
+           
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Total Users</h3>
+                    <h2 id="totalUsers">0</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Active Users</h3>
+                    <h2 id="activeUsers">0</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Inactive Users</h3>
+                    <h2 id="inactiveUsers">0</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Total Administrators</h3>
+                    <h2 id="totalAdmins">0</h2>
+                </div>
+
             </div>
+
+            <h2>Welcome to Dashboard!</h2>
+
+            <p>User Management System</p>
 
         </div>
 
     </div>
 
-    <script src="script.js"></script>
+</div>
+
+
+
+<div id="userModal" class="modal">
+
+    <div class="modal-content">
+
+        <h2 id="modalTitle">Add User</h2>
+
+        <form id="userForm">
+
+            <label>Name</label>
+            <input type="text" id="name" required>
+            <small id="nameError" class="error"></small>
+
+            <label>Email</label>
+            <input type="email" id="userEmailInput" required>
+            <small id="emailError" class="error"></small>
+
+            <label>Mobile Number</label>
+            <input type="tel" id="mobile" required>
+            <small id="mobileError" class="error"></small>
+
+            <label>Role</label>
+            <select id="role" required>
+                <option value="">Select Role</option>
+                <option value="Admin">Admin</option>
+                <option value="Manager">Manager</option>
+                <option value="Employee">Employee</option>
+            </select>
+            <small id="roleError" class="error"></small>
+
+            <label>Status</label>
+            <select id="status" required>
+                <option value="">Select Status</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+            <small id="statusError" class="error"></small>
+
+            <div class="modal-buttons">
+
+                <button type="submit">Save User</button>
+
+                <button type="button" id="cancelModal">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<div id="notification"></div>
+
+
+<script src="script.js"></script>
+
 </body>
 </html>
