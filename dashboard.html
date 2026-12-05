@@ -2,15 +2,15 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>User Management Dashboard</title>
+    <title>Employee Management Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div class="layout">
 
-   
-    <div class="sidebar">
+    
+    <aside class="sidebar">
 
         <h2>My Dashboard</h2>
 
@@ -22,25 +22,40 @@
             User Management
         </button>
 
-        <button id="logout">Logout</button>
+        <button class="menu-item" data-page="profile">
+            Profile
+        </button>
 
-    </div>
+        <button class="menu-item" data-page="settings">
+            Settings
+        </button>
+
+        <button id="logout">
+            Logout
+        </button>
+
+    </aside>
 
 
-    <div class="main">
+  
+    <main class="main">
 
+       
         <nav class="navbar">
 
-            <h3>Dashboard</h3>
+            <h3 id="pageTitle">Dashboard</h3>
 
-            <span id="userEmail"></span>
+            <div class="user-info">
+                <span id="userEmail"></span>
+            </div>
 
         </nav>
 
 
-        <div class="content" id="content">
+        <section class="content" id="content">
 
-           
+            <h1>Welcome to Dashboard!</h1>
+
             <div class="cards">
 
                 <div class="card">
@@ -59,19 +74,15 @@
                 </div>
 
                 <div class="card">
-                    <h3>Total Administrators</h3>
+                    <h3>Total Admins</h3>
                     <h2 id="totalAdmins">0</h2>
                 </div>
 
             </div>
 
-            <h2>Welcome to Dashboard!</h2>
+        </section>
 
-            <p>User Management System</p>
-
-        </div>
-
-    </div>
+    </main>
 
 </div>
 
