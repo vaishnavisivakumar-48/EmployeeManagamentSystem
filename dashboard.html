@@ -4,102 +4,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Dashboard</title>
+    <title>Employee Management System - Dashboard</title>
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
-<body>
+<body class="dashboard-page">
 
-<div class="layout">
+    <div class="dashboard-layout">
 
-    <aside class="sidebar">
-        <h2>My Dashboard</h2>
+        <aside class="sidebar">
+            <h2>EMS</h2>
 
-        <button class="menu-item active" data-page="dashboard">
-            Dashboard
-        </button>
+            <nav>
+                <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+                <button class="nav-btn" data-page="users">User Management</button>
+                <button class="nav-btn" data-page="profile">Profile</button>
+                <button class="nav-btn" data-page="settings">Settings</button>
+                <button class="nav-btn" id="logoutBtn">Logout</button>
+            </nav>
+        </aside>
 
-        <button class="menu-item" data-page="users">
-            User Management
-        </button>
+        <main class="main-content">
 
-        <button class="menu-item" data-page="profile">
-            Profile
-        </button>
+            <header class="topbar">
+                <h2>Employee Management System</h2>
+                <span id="loggedInUser"></span>
+            </header>
 
-        <button class="menu-item" data-page="settings">
-            Settings
-        </button>
+            <section id="content"></section>
 
-        <button id="logout" class="logout-btn">
-            Logout
-        </button>
-    </aside>
+        </main>
 
-    <main class="main">
-
-        <header class="navbar">
-            <h2 id="pageTitle">Dashboard</h2>
-            <div>
-                Logged in as: <strong id="loggedInEmail"></strong>
-            </div>
-        </header>
-
-        <section id="content" class="content"></section>
-
-    </main>
-</div>
-
-<!-- Add/Edit User Modal -->
-
-<div id="userModal" class="modal">
-    <div class="modal-content">
-
-        <h2 id="modalTitle">Add User</h2>
-
-        <form id="userForm">
-
-            <label>Name</label>
-            <input type="text" id="name">
-            <small id="nameError"></small>
-
-            <label>Email</label>
-            <input type="email" id="userEmail">
-            <small id="emailError"></small>
-
-            <label>Mobile Number</label>
-            <input type="text" id="mobile" maxlength="10">
-            <small id="mobileError"></small>
-
-            <label>Role</label>
-            <select id="role">
-                <option value="">Select Role</option>
-                <option>Admin</option>
-                <option>Manager</option>
-                <option>Employee</option>
-            </select>
-            <small id="roleError"></small>
-
-            <label>Status</label>
-            <select id="status">
-                <option value="">Select Status</option>
-                <option>Active</option>
-                <option>Inactive</option>
-            </select>
-            <small id="statusError"></small>
-
-            <div class="modal-buttons">
-                <button type="submit" class="btn">Save User</button>
-                <button type="button" id="cancelModal" class="cancel-btn">
-                    Cancel
-                </button>
-            </div>
-
-        </form>
     </div>
-</div>
 
-<div id="notification" class="notification"></div>
+    <div id="userModal" class="modal">
+        <div class="modal-content">
 
-<script src="script.js"></script>
+            <div class="modal-header">
+                <h2 id="modalTitle">Add User</h2>
+                <button type="button" id="closeModal" class="close-btn">&times;</button>
+            </div>
+
+            <form id="userForm">
+
+                <input type="hidden" id="editUserId">
+
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="Enter full name" required>
+
+                <label>Email</label>
+                <input type="email" id="userEmail" placeholder="Enter email address" required>
+
+                <label>Mobile Number</label>
+                <input type="tel" id="mobile" placeholder="Enter 10-digit mobile number" maxlength="10" required>
+
+                <label>Role</label>
+                <select id="role" required>
+                    <option value="">Select Role</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Employee">Employee</option>
+                    <option value="Intern">Intern</option>
+                </select>
+
+                <label>Status</label>
+                <select id="status" required>
+                    <option value="">Select Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+
+                <p id="formError" class="error-message"></p>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelBtn" class="btn secondary-btn">Cancel</button>
+                    <button type="submit" class="btn">Save User</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
 </body>
 </html>
