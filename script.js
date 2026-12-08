@@ -1,162 +1,130 @@
 
-const DEMO_EMAIL = "admin@gmail.com";
-const DEMO_PASSWORD = "Admin@123";
-const STORAGE_KEY = "employeeUsers";
+document.addEventListener("DOMContentLoaded", function () {
 
-const loginForm = document.getElementById("loginForm");
+    const loginForm = document.getElementById("loginForm");
 
-if (loginForm) {
-    if (sessionStorage.getItem("loggedIn") === "true") {
-        window.location.replace("dashboard.html");
+    if (loginForm) {
+        const togglePassword = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("password");
+
+        togglePassword.addEventListener("click", function () {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                togglePassword.textContent = "Hide";
+            } else {
+                passwordInput.type = "password";
+                togglePassword.textContent = "Show";
+            }
+        });
+
+        loginForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = passwordInput.value;
+            const error = document.getElementById("loginError");
+
+            if (email === "admin@gmail.com" && password === "Admin@123") {
+                sessionStorage.setItem("loggedIn", "true");
+                sessionStorage.setItem("loggedInEmail", email);
+                window.location.href = "dashboard.html";
+            } else {
+                error.textContent = "Invalid email or password.";
+            }
+        });
     }
 
-    const password = document.getElementById("password");
-    const togglePassword = document.getElementById("togglePassword");
+    const content = document.getElementById("content");
 
-    togglePassword.addEventListener("click", function () {
-        if (password.type === "password") {
-            password.type = "text";
-            togglePassword.textContent = "Hide";
-        } else {
-            password.type = "password";
-            togglePassword.textContent = "Show";
+    if (content) {
+        if (sessionStorage.getItem("loggedIn") !== "true") {
+            window.location.href = "index.html";
+            return;
         }
-    });
 
-    loginForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        const email = document.getElementById("email").value.trim();
-        const enteredPassword = password.value;
-        const error = document.getElementById("loginError");
-
-        if (email === DEMO_EMAIL && enteredPassword === DEMO_PASSWORD) {
-            sessionStorage.setItem("loggedIn", "true");
-            sessionStorage.setItem("userEmail", email);
-            window.location.href = "dashboard.html";
-        } else {
-            error.textContent = "Invalid email or password.";
-        }
-    });
-}
-
-const content = document.getElementById("content");
-
-if (content) {
-    if (sessionStorage.getItem("loggedIn") !== "true") {
-        window.location.replace("index.html");
-    } else {
         initializeDashboard();
     }
-}
+
+});
 
 function initializeDashboard() {
-    const loggedInEmail = document.getElementById("loggedInEmail");
-    loggedInEmail.textContent = sessionStorage.getItem("userEmail");
-
-    const menuItems = document.querySelectorAll(".menu-item");
-    const modal = document.getElementById("userModal");
-    const userForm = document.getElementById("userForm");
 
     let users = loadUsers();
     let editingId = null;
     let currentPage = 1;
     let sortAscending = true;
-    let notificationTimer;
+    const recordsPerPage = 5;
+
+    const content = document.getElementById("content");
+    const modal = document.getElementById("userModal");
+    const userForm = document.getElementById("userForm");
+
+    document.getElementById("loggedInUser").textContent =
+        sessionStorage.getItem("loggedInEmail") || "Admin";
 
     function loadUsers() {
         try {
-            const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-            return Array.isArray(data) ? data : [];
+            return JSON.parse(localStorage.getItem("employeeUsers")) || [];
         } catch (error) {
             return [];
         }
     }
 
     function saveUsers() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+        localStorage.setItem("employeeUsers", JSON.stringify(users));
     }
 
     function showNotification(message) {
         const notification = document.getElementById("notification");
+
         notification.textContent = message;
-        notification.style.display = "block";
+        notification.classList.add("show");
 
-        clearTimeout(notificationTimer);
-
-        notificationTimer = setTimeout(function () {
-            notification.style.display = "none";
+        setTimeout(function () {
+            notification.classList.remove("show");
         }, 2500);
     }
 
     function updateDashboard() {
-        const total = document.getElementById("totalUsers");
+        const total = users.length;
+        const active = users.filter(user => user.status === "Active").length;
+        const inactive = total - active;
 
-        if (!total) return;
+        const totalElement = document.getElementById("totalUsers");
+        const activeElement = document.getElementById("activeUsers");
+        const inactiveElement = document.getElementById("inactiveUsers");
 
-        total.textContent = users.length;
-
-        document.getElementById("activeUsers").textContent =
-            users.filter(user => user.status === "Active").length;
-
-        document.getElementById("inactiveUsers").textContent =
-            users.filter(user => user.status === "Inactive").length;
-
-        document.getElementById("totalAdmins").textContent =
-            users.filter(user => user.role === "Admin").length;
+        if (totalElement) totalElement.textContent = total;
+        if (activeElement) activeElement.textContent = active;
+        if (inactiveElement) inactiveElement.textContent = inactive;
     }
 
-    function navigateTo(page) {
-        menuItems.forEach(item => {
-            item.classList.toggle("active", item.dataset.page === page);
-        });
-
-        const titles = {
-            dashboard: "Dashboard",
-            users: "User Management",
-            profile: "Profile",
-            settings: "Settings"
-        };
-
-        document.getElementById("pageTitle").textContent = titles[page];
-
-        if (page === "dashboard") showDashboardPage();
-        if (page === "users") showUserManagement();
-        if (page === "profile") showProfile();
-        if (page === "settings") showSettings();
-    }
-
-    menuItems.forEach(item => {
-        item.addEventListener("click", function () {
-            navigateTo(item.dataset.page);
-        });
-    });
-
-    function showDashboardPage() {
+    function showDashboard() {
         content.innerHTML = `
-            <h1>Welcome to Dashboard!</h1>
-            <p style="margin:15px 0 25px">Employee Management System</p>
+            <div class="page-heading">
+                <h2>Dashboard</h2>
+            </div>
 
-            <div class="cards">
-                <div class="card">
-                    <h3>Total Users</h3>
-                    <p class="stat" id="totalUsers">0</p>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Total Employees</h3>
+                    <p id="totalUsers">0</p>
                 </div>
 
-                <div class="card">
-                    <h3>Active Users</h3>
-                    <p class="stat" id="activeUsers">0</p>
+                <div class="stat-card">
+                    <h3>Active Employees</h3>
+                    <p id="activeUsers">0</p>
                 </div>
 
-                <div class="card">
-                    <h3>Inactive Users</h3>
-                    <p class="stat" id="inactiveUsers">0</p>
+                <div class="stat-card">
+                    <h3>Inactive Employees</h3>
+                    <p id="inactiveUsers">0</p>
                 </div>
+            </div>
 
-                <div class="card">
-                    <h3>Total Administrators</h3>
-                    <p class="stat" id="totalAdmins">0</p>
-                </div>
+            <div class="table-container">
+                <h3>Welcome to Employee Management System</h3>
+                <p>Manage employees, view their details and monitor their status from this dashboard.</p>
             </div>
         `;
 
@@ -165,387 +133,345 @@ function initializeDashboard() {
 
     function showUserManagement() {
         content.innerHTML = `
-            <div class="user-toolbar">
-                <h1>User Management</h1>
-                <button class="btn" id="addUser">+ Add User</button>
-            </div>
-
-            <div class="filters">
-                <input type="text" id="search" placeholder="Search by name or email">
-
-                <select id="filterRole">
-                    <option value="">All Roles</option>
-                    <option value="Admin">Admin</option>
-                    <option value="Manager">Manager</option>
-                    <option value="Employee">Employee</option>
-                </select>
-
-                <select id="filterStatus">
-                    <option value="">All Status</option>
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                </select>
-
-                <button class="cancel-btn" id="clearFilters">Clear Filters</button>
-                <button class="cancel-btn" id="sortName">Sort: A-Z</button>
-                <button class="btn" id="exportCSV">Export CSV</button>
+            <div class="page-heading">
+                <h2>User Management</h2>
+                <button class="btn" id="addUserBtn">+ Add User</button>
             </div>
 
             <div class="table-container">
+
+                <div class="toolbar">
+                    <input type="text" id="searchInput" placeholder="Search by name or email">
+
+                    <select id="statusFilter">
+                        <option value="All">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+
+                    <select id="roleFilter">
+                        <option value="All">All Roles</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Employee">Employee</option>
+                        <option value="Intern">Intern</option>
+                    </select>
+
+                    <button class="btn" id="sortBtn">Sort A-Z</button>
+                    <button class="btn" id="exportBtn">Export CSV</button>
+                </div>
+
                 <table>
                     <thead>
                         <tr>
-                            <th>S.No</th>
                             <th>Name</th>
                             <th>Email</th>
-                            <th>Mobile Number</th>
+                            <th>Mobile</th>
                             <th>Role</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="userTable"></tbody>
-                </table>
-            </div>
 
-            <div class="pagination">
-                <span id="pageInfo"></span>
-                <div>
-                    <button id="previousPage">Previous</button>
-                    <span id="pageNumber"></span>
-                    <button id="nextPage">Next</button>
+                    <tbody id="userTableBody"></tbody>
+                </table>
+
+                <div class="pagination">
+                    <span id="pageInfo"></span>
+
+                    <div>
+                        <button id="prevBtn">Previous</button>
+                        <button id="nextBtn">Next</button>
+                    </div>
                 </div>
+
             </div>
         `;
 
-        document.getElementById("addUser").addEventListener("click", openAddModal);
+        document.getElementById("addUserBtn").addEventListener("click", openAddModal);
 
-        document.getElementById("search").addEventListener("input", function () {
+        document.getElementById("searchInput").addEventListener("input", function () {
             currentPage = 1;
             renderUsers();
         });
 
-        document.getElementById("filterRole").addEventListener("change", function () {
+        document.getElementById("statusFilter").addEventListener("change", function () {
             currentPage = 1;
             renderUsers();
         });
 
-        document.getElementById("filterStatus").addEventListener("change", function () {
+        document.getElementById("roleFilter").addEventListener("change", function () {
             currentPage = 1;
             renderUsers();
         });
 
-        document.getElementById("clearFilters").addEventListener("click", function () {
-            document.getElementById("search").value = "";
-            document.getElementById("filterRole").value = "";
-            document.getElementById("filterStatus").value = "";
-            currentPage = 1;
-            renderUsers();
-        });
-
-        document.getElementById("sortName").addEventListener("click", function () {
+        document.getElementById("sortBtn").addEventListener("click", function () {
             sortAscending = !sortAscending;
-            this.textContent = sortAscending ? "Sort: A-Z" : "Sort: Z-A";
-            currentPage = 1;
+            this.textContent = sortAscending ? "Sort A-Z" : "Sort Z-A";
             renderUsers();
         });
 
-        document.getElementById("exportCSV").addEventListener("click", exportCSV);
+        document.getElementById("exportBtn").addEventListener("click", exportCSV);
 
-        document.getElementById("previousPage").addEventListener("click", function () {
+        document.getElementById("prevBtn").addEventListener("click", function () {
             if (currentPage > 1) {
                 currentPage--;
                 renderUsers();
             }
         });
 
-        document.getElementById("nextPage").addEventListener("click", function () {
-            const totalPages = Math.ceil(getFilteredUsers().length / 5);
-
-            if (currentPage < totalPages) {
-                currentPage++;
-                renderUsers();
-            }
+        document.getElementById("nextBtn").addEventListener("click", function () {
+            currentPage++;
+            renderUsers();
         });
 
         renderUsers();
     }
 
-    function getFilteredUsers() {
-        const search = document.getElementById("search").value.toLowerCase().trim();
-        const role = document.getElementById("filterRole").value;
-        const status = document.getElementById("filterStatus").value;
+    function renderUsers() {
+        const tableBody = document.getElementById("userTableBody");
 
-        let filtered = users.filter(user => {
+        if (!tableBody) return;
+
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const status = document.getElementById("statusFilter").value;
+        const role = document.getElementById("roleFilter").value;
+
+        let filteredUsers = users.filter(function (user) {
             const matchesSearch =
                 user.name.toLowerCase().includes(search) ||
                 user.email.toLowerCase().includes(search);
 
-            const matchesRole = role === "" || user.role === role;
-            const matchesStatus = status === "" || user.status === status;
+            const matchesStatus = status === "All" || user.status === status;
+            const matchesRole = role === "All" || user.role === role;
 
-            return matchesSearch && matchesRole && matchesStatus;
+            return matchesSearch && matchesStatus && matchesRole;
         });
 
-        filtered.sort((a, b) => {
-            const result = a.name.localeCompare(b.name);
-            return sortAscending ? result : -result;
+        filteredUsers.sort(function (a, b) {
+            return sortAscending
+                ? a.name.localeCompare(b.name)
+                : b.name.localeCompare(a.name);
         });
 
-        return filtered;
-    }
+        const totalPages = Math.max(1, Math.ceil(filteredUsers.length / recordsPerPage));
 
-    function renderUsers() {
-        const filtered = getFilteredUsers();
-        const table = document.getElementById("userTable");
-        const totalPages = Math.ceil(filtered.length / 5);
-
-        if (currentPage > totalPages && totalPages > 0) {
+        if (currentPage > totalPages) {
             currentPage = totalPages;
         }
 
-        const start = (currentPage - 1) * 5;
-        const pageUsers = filtered.slice(start, start + 5);
+        const start = (currentPage - 1) * recordsPerPage;
+        const pageUsers = filteredUsers.slice(start, start + recordsPerPage);
 
         if (pageUsers.length === 0) {
-            table.innerHTML = `
+            tableBody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="empty-row">No records found</td>
+                    <td colspan="6" class="empty-message">No employees found.</td>
                 </tr>
             `;
         } else {
-            table.innerHTML = pageUsers.map((user, index) => `
-                <tr>
-                    <td>${start + index + 1}</td>
-                    <td>${escapeHTML(user.name)}</td>
-                    <td>${escapeHTML(user.email)}</td>
-                    <td>${escapeHTML(user.mobile)}</td>
-                    <td>${escapeHTML(user.role)}</td>
-                    <td class="${user.status === "Active" ? "status-active" : "status-inactive"}">
-                        ${escapeHTML(user.status)}
-                    </td>
-                    <td>
-                        <button class="edit-btn" data-id="${user.id}">Edit</button>
-                        <button class="delete-btn" data-id="${user.id}">Delete</button>
-                    </td>
-                </tr>
-            `).join("");
+            tableBody.innerHTML = pageUsers.map(function (user) {
+                return `
+                    <tr>
+                        <td>${escapeHTML(user.name)}</td>
+                        <td>${escapeHTML(user.email)}</td>
+                        <td>${escapeHTML(user.mobile)}</td>
+                        <td>${escapeHTML(user.role)}</td>
+                        <td class="${user.status === "Active" ? "status-active" : "status-inactive"}">
+                            ${escapeHTML(user.status)}
+                        </td>
+                        <td>
+                            <button class="action-btn edit-btn" data-action="edit" data-id="${user.id}">Edit</button>
+                            <button class="action-btn delete-btn" data-action="delete" data-id="${user.id}">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
         }
 
-        table.querySelectorAll(".edit-btn").forEach(button => {
+        tableBody.querySelectorAll("button[data-action]").forEach(function (button) {
             button.addEventListener("click", function () {
-                openEditModal(this.dataset.id);
-            });
-        });
+                const id = this.dataset.id;
 
-        table.querySelectorAll(".delete-btn").forEach(button => {
-            button.addEventListener("click", function () {
-                deleteUser(this.dataset.id);
+                if (this.dataset.action === "edit") {
+                    editUser(id);
+                } else {
+                    deleteUser(id);
+                }
             });
         });
 
         document.getElementById("pageInfo").textContent =
-            `Showing ${filtered.length === 0 ? 0 : start + 1} to ${Math.min(start + 5, filtered.length)} of ${filtered.length} records`;
+            `Page ${currentPage} of ${totalPages} | Total: ${filteredUsers.length} employees`;
 
-        document.getElementById("pageNumber").textContent =
-            `Page ${totalPages === 0 ? 0 : currentPage} of ${totalPages}`;
+        document.getElementById("prevBtn").disabled = currentPage === 1;
+        document.getElementById("nextBtn").disabled = currentPage === totalPages;
+    }
 
-        document.getElementById("previousPage").disabled = currentPage === 1;
-        document.getElementById("nextPage").disabled =
-            currentPage >= totalPages || totalPages === 0;
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[character];
+        });
     }
 
     function openAddModal() {
         editingId = null;
         userForm.reset();
-        clearErrors();
 
+        document.getElementById("editUserId").value = "";
         document.getElementById("modalTitle").textContent = "Add User";
-        modal.classList.add("open");
+        document.getElementById("formError").textContent = "";
+
+        modal.classList.add("show");
     }
 
-    function openEditModal(id) {
-        const user = users.find(user => user.id === id);
+    function editUser(id) {
+        const user = users.find(user => String(user.id) === String(id));
 
         if (!user) return;
 
-        editingId = id;
-        clearErrors();
+        editingId = user.id;
 
-        document.getElementById("modalTitle").textContent = "Edit User";
         document.getElementById("name").value = user.name;
         document.getElementById("userEmail").value = user.email;
         document.getElementById("mobile").value = user.mobile;
         document.getElementById("role").value = user.role;
         document.getElementById("status").value = user.status;
 
-        modal.classList.add("open");
+        document.getElementById("editUserId").value = user.id;
+        document.getElementById("modalTitle").textContent = "Edit User";
+        document.getElementById("formError").textContent = "";
+
+        modal.classList.add("show");
+    }
+
+    function deleteUser(id) {
+        const confirmed = confirm("Are you sure you want to delete this employee?");
+
+        if (!confirmed) return;
+
+        users = users.filter(user => String(user.id) !== String(id));
+
+        saveUsers();
+        showUserManagement();
+        updateDashboard();
+
+        showNotification("Employee deleted successfully.");
     }
 
     function closeModal() {
-        modal.classList.remove("open");
+        modal.classList.remove("show");
         userForm.reset();
-        clearErrors();
         editingId = null;
-    }
-
-    document.getElementById("cancelModal").addEventListener("click", closeModal);
-
-    modal.addEventListener("click", function (event) {
-        if (event.target === modal) {
-            closeModal();
-        }
-    });
-
-    function clearErrors() {
-        document.querySelectorAll("#userForm small").forEach(element => {
-            element.textContent = "";
-        });
+        document.getElementById("editUserId").value = "";
+        document.getElementById("formError").textContent = "";
     }
 
     userForm.addEventListener("submit", function (event) {
         event.preventDefault();
-        clearErrors();
 
         const name = document.getElementById("name").value.trim();
         const email = document.getElementById("userEmail").value.trim().toLowerCase();
         const mobile = document.getElementById("mobile").value.trim();
         const role = document.getElementById("role").value;
         const status = document.getElementById("status").value;
+        const error = document.getElementById("formError");
 
-        let valid = true;
+        error.textContent = "";
 
-        if (name.length < 2) {
-            document.getElementById("nameError").textContent = "Enter a valid name.";
-            valid = false;
+        if (!name || !email || !mobile || !role || !status) {
+            error.textContent = "Please fill in all the fields.";
+            return;
         }
 
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailPattern.test(email)) {
-            document.getElementById("emailError").textContent = "Enter a valid email.";
-            valid = false;
-        }
-
-        const duplicate = users.some(user =>
-            user.email.toLowerCase() === email && user.id !== editingId
-        );
-
-        if (duplicate) {
-            document.getElementById("emailError").textContent = "Email already exists.";
-            valid = false;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            error.textContent = "Please enter a valid email address.";
+            return;
         }
 
         if (!/^\d{10}$/.test(mobile)) {
-            document.getElementById("mobileError").textContent = "Enter a valid 10-digit mobile number.";
-            valid = false;
+            error.textContent = "Mobile number must contain exactly 10 digits.";
+            return;
         }
 
-        if (!role) {
-            document.getElementById("roleError").textContent = "Please select a role.";
-            valid = false;
+        const duplicateEmail = users.some(function (user) {
+            return user.email.toLowerCase() === email &&
+                String(user.id) !== String(editingId);
+        });
+
+        if (duplicateEmail) {
+            error.textContent = "This email address is already registered.";
+            return;
         }
 
-        if (!status) {
-            document.getElementById("statusError").textContent = "Please select a status.";
-            valid = false;
-        }
+        if (editingId !== null) {
+            users = users.map(function (user) {
+                if (String(user.id) === String(editingId)) {
+                    return {
+                        ...user,
+                        name,
+                        email,
+                        mobile,
+                        role,
+                        status
+                    };
+                }
 
-        if (!valid) return;
-
-        const userData = {
-            name,
-            email,
-            mobile,
-            role,
-            status
-        };
-
-        if (editingId) {
-            const index = users.findIndex(user => user.id === editingId);
-
-            if (index === -1) return;
-
-            users[index] = {
-                ...users[index],
-                ...userData
-            };
-
-            showNotification("User updated successfully!");
-        } else {
-            users.push({
-                id: Date.now().toString() + Math.random().toString(16).slice(2),
-                ...userData
+                return user;
             });
 
-            showNotification("User added successfully!");
+            showNotification("Employee updated successfully.");
+        } else {
+            const newUser = {
+                id: Date.now().toString(),
+                name,
+                email,
+                mobile,
+                role,
+                status
+            };
+
+            users.push(newUser);
+
+            showNotification("Employee added successfully.");
         }
 
         saveUsers();
         closeModal();
-        renderUsers();
+        currentPage = 1;
+        showUserManagement();
         updateDashboard();
     });
 
-    function deleteUser(id) {
-        const user = users.find(user => user.id === id);
-
-        if (!user) return;
-
-        const confirmDelete = confirm("Are you sure you want to delete " + user.name + "?");
-
-        if (confirmDelete) {
-            users = users.filter(user => user.id !== id);
-
-            saveUsers();
-            renderUsers();
-            updateDashboard();
-
-            showNotification("User deleted successfully!");
-        }
-    }
-
     function exportCSV() {
-        const filtered = getFilteredUsers();
+        const headers = ["Name", "Email", "Mobile", "Role", "Status"];
 
-        if (filtered.length === 0) {
-            showNotification("No records available to export.");
-            return;
+        const rows = users.map(function (user) {
+            return [
+                user.name,
+                user.email,
+                user.mobile,
+                user.role,
+                user.status
+            ];
+        });
+
+        function csvValue(value) {
+            return '"' + String(value).replace(/"/g, '""') + '"';
         }
 
-        const headers = [
-            "S.No",
-            "Name",
-            "Email",
-            "Mobile Number",
-            "Role",
-            "Status"
-        ];
+        const csvContent = [
+            headers.map(csvValue).join(","),
+            ...rows.map(row => row.map(csvValue).join(","))
+        ].join("\n");
 
-        const rows = filtered.map((user, index) => [
-            index + 1,
-            user.name,
-            user.email,
-            user.mobile,
-            user.role,
-            user.status
-        ]);
-
-        function escapeCSV(value) {
-            let text = String(value ?? "");
-
-            if (/^[\s]*[=+\-@]/.test(text)) {
-                text = "'" + text;
-            }
-
-            return '"' + text.replace(/"/g, '""') + '"';
-        }
-
-        const csv = [headers, ...rows]
-            .map(row => row.map(escapeCSV).join(","))
-            .join("\r\n");
-
-        const blob = new Blob(["\uFEFF" + csv], {
+        const blob = new Blob([csvContent], {
             type: "text/csv;charset=utf-8;"
         });
 
@@ -553,72 +479,95 @@ function initializeDashboard() {
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "employee-users.csv";
-
-        document.body.appendChild(link);
+        link.download = "employee-list.csv";
         link.click();
-        link.remove();
 
         URL.revokeObjectURL(url);
 
-        showNotification("CSV exported successfully!");
+        showNotification("CSV exported successfully.");
     }
 
     function showProfile() {
-        const email = sessionStorage.getItem("userEmail");
+        const email = sessionStorage.getItem("loggedInEmail") || "Admin";
 
         content.innerHTML = `
-            <h1>My Profile</h1>
+            <div class="page-heading">
+                <h2>Profile</h2>
+            </div>
 
-            <div class="card info-card">
-                <h2>Administrator Details</h2>
+            <div class="info-card">
+                <h3>Administrator Profile</h3>
                 <p><strong>Email:</strong> ${escapeHTML(email)}</p>
                 <p><strong>Role:</strong> Administrator</p>
-                <p><strong>Status:</strong> Active</p>
+                <p><strong>Account Status:</strong> Active</p>
             </div>
         `;
     }
 
     function showSettings() {
         content.innerHTML = `
-            <h1>Settings</h1>
+            <div class="page-heading">
+                <h2>Settings</h2>
+            </div>
 
-            <div class="card info-card">
-                <h2>Application Settings</h2>
-                <p>Application: Employee Management System</p>
+            <div class="info-card">
+                <h3>Application Settings</h3>
+                <p>Employee Management System</p>
+                <p>Version: 1.0</p>
                 <p>Storage: Browser Local Storage</p>
-                <p>Records per page: 5</p>
-                <p>CSV Export: Enabled</p>
+                <button class="btn" id="clearDataBtn">Clear All Employee Data</button>
             </div>
         `;
+
+        document.getElementById("clearDataBtn").addEventListener("click", function () {
+            const confirmed = confirm("Are you sure you want to delete all employee records?");
+
+            if (!confirmed) return;
+
+            users = [];
+            saveUsers();
+            showSettings();
+            updateDashboard();
+            showNotification("All employee data cleared.");
+        });
     }
 
-    document.getElementById("logout").addEventListener("click", function () {
+    document.querySelectorAll(".nav-btn[data-page]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            document.querySelectorAll(".nav-btn").forEach(function (nav) {
+                nav.classList.remove("active");
+            });
+
+            this.classList.add("active");
+
+            const page = this.dataset.page;
+
+            if (page === "dashboard") {
+                showDashboard();
+            } else if (page === "users") {
+                showUserManagement();
+            } else if (page === "profile") {
+                showProfile();
+            } else if (page === "settings") {
+                showSettings();
+            }
+        });
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", function () {
         sessionStorage.removeItem("loggedIn");
-        sessionStorage.removeItem("userEmail");
-        window.location.replace("index.html");
+        sessionStorage.removeItem("loggedInEmail");
+        window.location.href = "index.html";
     });
 
-    navigateTo("dashboard");
-}
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.getElementById("cancelBtn").addEventListener("click", closeModal);
 
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, function (character) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        }[character];
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
     });
-}
 
-window.addEventListener("pageshow", function () {
-    if (
-        document.getElementById("content") &&
-        sessionStorage.getItem("loggedIn") !== "true"
-    ) {
-        window.location.replace("index.html");
-    }
-});
+    showDashboard();
+}
