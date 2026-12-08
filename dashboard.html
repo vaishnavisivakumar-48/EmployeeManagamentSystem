@@ -1,17 +1,17 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Employee Management Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div class="layout">
 
-    
     <aside class="sidebar">
-
         <h2>My Dashboard</h2>
 
         <button class="menu-item active" data-page="dashboard">
@@ -30,66 +30,28 @@
             Settings
         </button>
 
-        <button id="logout">
+        <button id="logout" class="logout-btn">
             Logout
         </button>
-
     </aside>
 
-
-  
     <main class="main">
 
-       
-        <nav class="navbar">
-
-            <h3 id="pageTitle">Dashboard</h3>
-
-            <div class="user-info">
-                <span id="userEmail"></span>
+        <header class="navbar">
+            <h2 id="pageTitle">Dashboard</h2>
+            <div>
+                Logged in as: <strong id="loggedInEmail"></strong>
             </div>
+        </header>
 
-        </nav>
-
-
-        <section class="content" id="content">
-
-            <h1>Welcome to Dashboard!</h1>
-
-            <div class="cards">
-
-                <div class="card">
-                    <h3>Total Users</h3>
-                    <h2 id="totalUsers">0</h2>
-                </div>
-
-                <div class="card">
-                    <h3>Active Users</h3>
-                    <h2 id="activeUsers">0</h2>
-                </div>
-
-                <div class="card">
-                    <h3>Inactive Users</h3>
-                    <h2 id="inactiveUsers">0</h2>
-                </div>
-
-                <div class="card">
-                    <h3>Total Admins</h3>
-                    <h2 id="totalAdmins">0</h2>
-                </div>
-
-            </div>
-
-        </section>
+        <section id="content" class="content"></section>
 
     </main>
-
 </div>
 
-
+<!-- Add/Edit User Modal -->
 
 <div id="userModal" class="modal">
-
     <div class="modal-content">
 
         <h2 id="modalTitle">Add User</h2>
@@ -97,56 +59,47 @@
         <form id="userForm">
 
             <label>Name</label>
-            <input type="text" id="name" required>
-            <small id="nameError" class="error"></small>
+            <input type="text" id="name">
+            <small id="nameError"></small>
 
             <label>Email</label>
-            <input type="email" id="userEmailInput" required>
-            <small id="emailError" class="error"></small>
+            <input type="email" id="userEmail">
+            <small id="emailError"></small>
 
             <label>Mobile Number</label>
-            <input type="tel" id="mobile" required>
-            <small id="mobileError" class="error"></small>
+            <input type="text" id="mobile" maxlength="10">
+            <small id="mobileError"></small>
 
             <label>Role</label>
-            <select id="role" required>
+            <select id="role">
                 <option value="">Select Role</option>
-                <option value="Admin">Admin</option>
-                <option value="Manager">Manager</option>
-                <option value="Employee">Employee</option>
+                <option>Admin</option>
+                <option>Manager</option>
+                <option>Employee</option>
             </select>
-            <small id="roleError" class="error"></small>
+            <small id="roleError"></small>
 
             <label>Status</label>
-            <select id="status" required>
+            <select id="status">
                 <option value="">Select Status</option>
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
+                <option>Active</option>
+                <option>Inactive</option>
             </select>
-            <small id="statusError" class="error"></small>
+            <small id="statusError"></small>
 
             <div class="modal-buttons">
-
-                <button type="submit">Save User</button>
-
-                <button type="button" id="cancelModal">
+                <button type="submit" class="btn">Save User</button>
+                <button type="button" id="cancelModal" class="cancel-btn">
                     Cancel
                 </button>
-
             </div>
 
         </form>
-
     </div>
-
 </div>
 
-
-
-<div id="notification"></div>
-
+<div id="notification" class="notification"></div>
 
 <script src="script.js"></script>
-
 </body>
 </html>
