@@ -241,7 +241,7 @@ function initializeDashboard() {
             const matchesSearch =
                 user.name.toLowerCase().includes(search) ||
                 user.email.toLowerCase().includes(search);
-
+                user.mobile.includes(search);
             const matchesStatus = status === "All" || user.status === status;
             const matchesRole = role === "All" || user.role === role;
 
