@@ -159,6 +159,7 @@ function initializeDashboard() {
 
                     <button class="btn" id="sortBtn">Sort A-Z</button>
                     <button class="btn" id="exportBtn">Export CSV</button>
+                    <button class="btn" id="clearFilterBtn">Clear Filter</button?
                 </div>
 
                 <table>
