@@ -213,6 +213,14 @@ function initializeDashboard() {
         });
 
         document.getElementById("exportBtn").addEventListener("click", exportCSV);
+         document.getElementById("searchInput").value = "";
+         document.getElementById("statusFilter").value = "All";
+         document.getElementById("roleFilter").value = "All";
+
+    renderUsers();
+
+    showNotification("All filters cleared.");
+});
 
         document.getElementById("prevBtn").addEventListener("click", function () {
             if (currentPage > 1) {
